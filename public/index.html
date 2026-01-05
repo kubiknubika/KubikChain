@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KubikChain Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/elliptic/6.5.4/elliptic.min.js"></script>
+    
+    <style>
+        body { background: #1a202c; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        h1 { color: #3fb950; margin-bottom: 5px; }
+        
+        .box { background: #2d3748; padding: 20px; border-radius: 10px; width: 100%; max-width: 800px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+        
+        input { padding: 10px; border-radius: 5px; border: none; background: #171923; color: white; width: 100%; }
+        button { padding: 10px 20px; background: #3182ce; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+        button:hover { filter: brightness(1.1); }
+        button.mine { background: #d69e2e; } 
+        button.gen { background: #805ad5; }
+
+        .section-title { color: #a0aec0; font-size: 0.9em; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; font-weight: bold; }
+        .balance-display { font-size: 1.5em; font-weight: bold; color: #63b3ed; }
+
+        .tx-item { background: #171923; padding: 10px; margin-bottom: 5px; border-radius: 5px; display: flex; justify-content: space-between; font-size: 0.9em; }
+        
+        .block { border-left: 4px solid #3fb950; background: #232936; margin-bottom: 15px; padding: 15px; border-radius: 4px; }
+        .block.genesis { border-left-color: #ed8936; }
+        .hash { font-family: monospace; color: #718096; font-size: 0.8em; word-break: break-all; }
+        
+        .key-box { background:#171923; padding:10px; border-radius:5px; font-size:0.8em; word-break:break-all; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <h1>⛓️ KubikChain Node</h1>
+    
+    <!-- 1. WALLET -->
+    <div class="box">
+        <div class="section-title">My Wallet (Node Owner)</div>
+        <div class="row">
+            <div>Address: <span style="font-family:monospace; color:#a0aec0">04bb5e...6656b</span></div>
+            <div class="balance-display"><span id="balance">0</span> KUB</div>
+        </div>
+    </div>
+
+    <!-- 2. TOOLS -->
+    <div class="box">
+        <div class="section-title">Crypto Tools</div>
+        <button class="gen" onclick="generateWallet()">🔑 Generate New Wallet</button>
+        <div id="new-wallet" class="key-box">
+            <div style="margin-bottom:5px;"><b>Private:</b> <span id="gen-priv" style="color:#f56565"></span></div>
+            <div><b>Public:</b> <span id="gen-pub" style="color:#48bb78"></span></div>
+        </div>
+    </div>
+
+    <!-- 3. ACTIONS -->
+    <div class="box">
+        <div class="section-title">Actions</div>
+        <div class="row" style="margin-bottom: 10px;">
+            <input type="text" id="recipient" placeholder="Recipient Address">
+            <input type="number" id="amount" placeholder="Amount" style="width: 150px;">
+        </div>
+        <button onclick="sendTx()" style="margin-bottom: 10px;">💸 Send Money</button>
+        <button class="mine" onclick="mine()">⛏️ Mine Pending Transactions</button>
+    </div>
+
+    <!-- 4. MEMPOOL -->
+    <div class="box">
+        <div class="section-title">Mempool</div>
+        <div id="mempool">Empty</div>
+    </div>
+
+    <!-- 5. NETWORK -->
+    <div class="box">
+        <div class="section-title">P2P Network</div>
+        <div class="row">
+            <div>Nodes: <span id="node-count" style="font-weight:bold; color:#d69e2e">0</span></div>
+            <button onclick="resolveNodes()" style="width: auto; padding: 5px 10px; font-size: 0.8em;">🔄 Sync</button>
+        </div>
+        <div id="nodes-list" style="margin-top:10px; font-size:0.9em; color:#718096"></div>
+    </div>
+
+    <!-- 6. CHAIN -->
+    <div class="box">
+        <div class="section-title">Blockchain Ledger</div>
+        <div id="chain">Loading...</div>
+    </div>
+
+    <script>
+        let API_URL = window.location.href.includes("-8080") 
+            ? window.location.href.replace("-8080", "-3000").replace(/\/$/, "") 
+            : "http://localhost:3000";
+
+        function generateWallet() {
+            const EC = new elliptic.ec('secp256k1');
+            const key = EC.genKeyPair();
+            document.getElementById('gen-priv').innerText = key.getPrivate('hex');
+            document.getElementById('gen-pub').innerText = key.getPublic('hex');
+            document.getElementById('new-wallet').style.display = 'block';
+            document.getElementById('recipient').value = key.getPublic('hex');
+        }
+
+        async function refresh() {
+            try {
+                const res = await fetch(`${API_URL}/state`);
+                const data = await res.json();
+                
+                document.getElementById('balance').innerText = data.balance;
+                
+                // Network Info
+                if (data.nodes) {
+                    document.getElementById('node-count').innerText = data.nodes.length;
+                    const list = document.getElementById('nodes-list');
+                    if (data.nodes.length > 0) {
+                        list.innerHTML = data.nodes.map(n => `<div>🌐 ${n}</div>`).join('');
+                    } else {
+                        list.innerHTML = "No peers connected";
+                    }
+                }
+
+                renderMempool(data.mempool);
+                renderChain(data.chain);
+            } catch (e) { }
+        }
+
+        async function resolveNodes() {
+            const res = await fetch(`${API_URL}/nodes/resolve`);
+            const data = await res.json();
+            alert(data.message);
+            refresh();
+        }
+
+        async function sendTx() {
+            const amount = document.getElementById('amount').value;
+            const to = document.getElementById('recipient').value;
+            
+            if(!to || !amount) return alert("Fill fields!");
+
+            const res = await fetch(`${API_URL}/transaction`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ amount, to })
+            });
+            const result = await res.json();
+            
+            if (!res.ok) alert("❌ Error: " + result.error);
+            else {
+                document.getElementById('amount').value = '';
+                refresh();
+            }
+        }
+
+        async function mine() {
+            await fetch(`${API_URL}/mine`, { method: 'POST' });
+            refresh();
+        }
+
+        function renderMempool(txs) {
+            const el = document.getElementById('mempool');
+            if(!txs || txs.length === 0) return el.innerHTML = '<div style="color:#718096">No pending transactions</div>';
+            
+            el.innerHTML = txs.map(tx => `
+                <div class="tx-item" style="border-left: 3px solid #63b3ed">
+                    <span>PENDING: <b>${tx.amount} KUB</b></span>
+                    <span style="color:#718096">to ${tx.toAddress.substring(0,10)}...</span>
+                </div>
+            `).join('');
+        }
+
+        function renderChain(chain) {
+            const el = document.getElementById('chain');
+            el.innerHTML = chain.map((block, idx) => `
+                <div class="block ${idx===0?'genesis':''}">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-weight:bold; color:white">BLOCK #${block.index !== undefined ? block.index : idx}</span>
+                        <span style="color:#718096; font-size:0.8em">${new Date(block.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="hash">Hash: ${block.hash.substring(0, 40)}...</div>
+                    <div style="margin-top:10px">
+                        ${(!block.transactions || block.transactions.length === 0) ? '<span style="color:#4a5568">Empty Block</span>' : 
+                          block.transactions.map(tx => {
+                              const from = tx.fromAddress ? tx.fromAddress.substring(0,10)+'...' : '<b style="color:#ecc94b">SYSTEM REWARD</b>';
+                              const to = tx.toAddress.substring(0,10)+'...';
+                              return `<div style="font-size:0.9em; margin-top:4px; padding-top:4px; border-top:1px solid #2d3748">💰 ${from} ➜ ${to} <b>(${tx.amount} KUB)</b></div>`;
+                          }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        setInterval(refresh, 2000);
+        refresh();
+    </script>
+</body>
+</html>

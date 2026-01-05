@@ -1,0 +1,76 @@
+{
+  "chain": [
+    {
+      "index": 0,
+      "timestamp": "2026-01-05T17:49:39.458Z",
+      "transactions": [],
+      "previousHash": "0",
+      "nonce": 0,
+      "hash": "3832cf06f0aedf0ff76499a165aa3afeb7129281c2fdc754d2958e5e5b47062c"
+    },
+    {
+      "index": 1,
+      "timestamp": "2026-01-05T17:50:01.365Z",
+      "transactions": [
+        {
+          "fromAddress": null,
+          "toAddress": "04bb5e29cf33ee5ad82739f9308f3e899b4b0bc4d28de73f0aca3057337bafe6df6d6901025af9d6b47df73304cb91c363c0ccabd290e339589b79603352a6656b",
+          "amount": 100,
+          "timestamp": 1767635401364,
+          "signature": ""
+        }
+      ],
+      "previousHash": "3832cf06f0aedf0ff76499a165aa3afeb7129281c2fdc754d2958e5e5b47062c",
+      "nonce": 22,
+      "hash": "0abf0ec5d3201489fb6c45847109e86f86c134d02fd88cc2116ddfb6943b743e"
+    },
+    {
+      "index": 2,
+      "timestamp": "2026-01-05T17:50:04.402Z",
+      "transactions": [
+        {
+          "fromAddress": null,
+          "toAddress": "04bb5e29cf33ee5ad82739f9308f3e899b4b0bc4d28de73f0aca3057337bafe6df6d6901025af9d6b47df73304cb91c363c0ccabd290e339589b79603352a6656b",
+          "amount": 100,
+          "timestamp": 1767635404402,
+          "signature": ""
+        }
+      ],
+      "previousHash": "0abf0ec5d3201489fb6c45847109e86f86c134d02fd88cc2116ddfb6943b743e",
+      "nonce": 2,
+      "hash": "034bb68348c1fd8ff59a307e0e6ff6760a5ec7f990239a9bf63a8dadcb21dd26"
+    },
+    {
+      "index": 3,
+      "timestamp": "2026-01-05T17:50:14.948Z",
+      "transactions": [
+        {
+          "fromAddress": "04bb5e29cf33ee5ad82739f9308f3e899b4b0bc4d28de73f0aca3057337bafe6df6d6901025af9d6b47df73304cb91c363c0ccabd290e339589b79603352a6656b",
+          "toAddress": "0474ada30809670497f2b4c431da1fffd4c8a8791b35681bb913f05861201ed9a5d78b7ca68d6ecd5f996bd98ebe01c660864dde41eb6c32563ace7588f16a5745",
+          "amount": 50,
+          "timestamp": 1767635413685,
+          "signature": "30450220165ea4e4f5be591a347b119c25a6e9cb005b1b84e996d80b8adf1d154e34488902210097e24da900a37a1e6b2f554ed55b3e32ffb58ad5c620a6184807b1c7e70c8543"
+        },
+        {
+          "fromAddress": null,
+          "toAddress": "04bb5e29cf33ee5ad82739f9308f3e899b4b0bc4d28de73f0aca3057337bafe6df6d6901025af9d6b47df73304cb91c363c0ccabd290e339589b79603352a6656b",
+          "amount": 100,
+          "timestamp": 1767635414948,
+          "signature": ""
+        }
+      ],
+      "previousHash": "034bb68348c1fd8ff59a307e0e6ff6760a5ec7f990239a9bf63a8dadcb21dd26",
+      "nonce": 8,
+      "hash": "0ecc31ab82af925a5b59ef073971d8d8669438d192856929708b68cdd8ee35f8"
+    }
+  ],
+  "pendingTransactions": [
+    {
+      "fromAddress": "04bb5e29cf33ee5ad82739f9308f3e899b4b0bc4d28de73f0aca3057337bafe6df6d6901025af9d6b47df73304cb91c363c0ccabd290e339589b79603352a6656b",
+      "toAddress": "0474ada30809670497f2b4c431da1fffd4c8a8791b35681bb913f05861201ed9a5d78b7ca68d6ecd5f996bd98ebe01c660864dde41eb6c32563ace7588f16a5745",
+      "amount": 50,
+      "timestamp": 1767635419964,
+      "signature": "3046022100fa7a1f1b9ac724f27b2901e162c935b2c9578ad1d502b00ff3b26aef89b48d10022100eafb51e6abfb85f47f6752183b8abafb1fa363e678c9f12c57e118135d225f34"
+    }
+  ]
+}
